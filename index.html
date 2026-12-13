@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+
+<html lang="th">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>ระบบยืม-คืนอุปกรณ์กีฬา</title>
+
+  <style>
+
+    * {
+
+      box-sizing: border-box;
+
+    }
+
+    body {
+
+      font-family: Arial, sans-serif;
+
+      margin: 0;
+
+      padding: 20px;
+
+      background: #f3f6fb;
+
+      color: #263445;
+
+    }
+
+    .container {
+
+      max-width: 1100px;
+
+      margin: auto;
+
+      background: white;
+
+      padding: 24px;
+
+      border-radius: 14px;
+
+      box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+
+    }
+
+    h1 {
+
+      text-align: center;
+
+      color: #2563eb;
+
+      font-size: 25px;
+
+    }
+
+    .subtitle {
+
+      text-align: center;
+
+      color: #64748b;
+
+      margin-bottom: 24px;
+
+    }
+
+    .toolbar {
+
+      display: flex;
+
+      justify-content: space-between;
+
+      align-items: center;
+
+      gap: 10px;
+
+      flex-wrap: wrap;
+
+      margin-bottom: 15px;
+
+    }
+
+    button {
+
+      background: #2563eb;
+
+      color: white;
+
+      border: none;
+
+      padding: 10px 18px;
+
+      border-radius: 8px;
+
+      cursor: pointer;
+
+      font-size: 14px;
+
+    }
+
+    button:hover {
+
+      background: #1d4ed8;
+
+    }
+
+    .table-wrapper {
+
+      width: 100%;
+
+      overflow-x: auto;
+
+      border-radius: 8px;
+
+      border: 1px solid #e2e8f0;
+
+    }
+
+    table {
+
+      width: 100%;
+
+      border-collapse: collapse;
+
+      min-width: 560px;
+
+    }
+
+    th, td {
+
+      padding: 13px 10px;
+
+      text-align: center;
+
+      border-bottom: 1px solid #e2e8f0;
+
+      font-size: 14px;
+
+    }
+
+    th {
+
+      background: #2563eb;
+
+      color: white;
+
+    }
+
+    tr:hover {
+
+      background: #f8fafc;
+
+    }
+
+    .status {
+
+      display: inline-block;
+
+      padding: 5px 10px;
+
+      border-radius: 20px;
+
+      font-size: 12px;
+
+      white-space: nowrap;
+
+    }
+
+    .borrowed {
+
+      background: #fef3c7;
+
+      color: #92400e;
+
+    }
+
+    .returned {
+
+      background: #dcfce7;
+
+      color: #166534;
+
+    }
+
+    #error {
+
+      display: none;
+
+      background: #fee2e2;
+
+      color: #991b1b;
+
+      padding: 14px;
+
+      margin: 15px 0;
+
+      border-radius: 8px;
+
+      overflow-wrap: anywhere;
+
+      font-size: 14px;
+
+    }
+
+    #loading {
+
+      text-align: center;
+
+      padding: 20px;
+
+      color: #64748b;
+
+    }
+
+    #count {
+
+      color: #64748b;
+
+      font-size: 14px;
+
+    }
+
+    @media (max-width: 600px) {
+
+      body {
+
+        padding: 10px;
+
+      }
+
+      .container {
+
+        padding: 15px;
+
+      }
+
+      h1 {
+
+        font-size: 21px;
+
+      }
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1>🏀 ระบบยืม-คืนอุปกรณ์กีฬา</h1>
+
+    <p class="subtitle">Sports Equipment Borrowing System</p>
+
+    <div class="toolbar">
+
+      <span id="count">รายการทั้งหมด: 0 รายการ</span>
+
+      <button onclick="loadData()">↻ โหลดข้อมูลใหม่</button>
+
+    </div>
+
+    <div id="error"></div>
+
+    <div id="loading">กำลังโหลดข้อมูล...</div>
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+
+          <tr>
+
+            <th>ID</th>
+
+            <th>อุปกรณ์กีฬา</th>
+
+            <th>ผู้ยืม</th>
+
+            <th>สถานะ</th>
+
+            <th>วันที่ยืม</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody id="borrowList">
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+  <script>
+
+    // Supabase configuration
+
+    const SUPABASE_URL =
+
+      "https://yyjmjodqyqlypegzoynv.supabase.co";
+
+    const SUPABASE_KEY =
+
+      "sb_publishable_whYKH97d5ZemfQAQ-cZuIg_YjLAaJ34";
+
+    // ดึงข้อมูลจากตาราง borrow
+
+    async function loadData() {
+
+      const loading = document.getElementById("loading");
+
+      const errorBox = document.getElementById("error");
+
+      const tableBody = document.getElementById("borrowList");
+
+      const count = document.getElementById("count");
+
+      loading.style.display = "block";
+
+      errorBox.style.display = "none";
+
+      tableBody.innerHTML = "";
+
+      count.textContent = "รายการทั้งหมด: 0 รายการ";
+
+      try {
+
+        const response = await fetch(
+
+          `${SUPABASE_URL}/rest/v1/borrow?select=id,item,borrower,status,created_at&order=id.desc`,
+
+          {
+
+            method: "GET",
+
+            headers: {
+
+              "apikey": SUPABASE_KEY
+
+            }
+
+          }
+
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+          throw new Error(
+
+            data.message || data.details || "ไม่สามารถดึงข้อมูลได้"
+
+          );
+
+        }
+
+        count.textContent =
+
+          `รายการทั้งหมด: ${data.length} รายการ`;
+
+        if (data.length === 0) {
+
+          tableBody.innerHTML = `
+
+            <tr>
+
+              <td colspan="5">ยังไม่มีข้อมูลการยืมอุปกรณ์</td>
+
+            </tr>
+
+          `;
+
+          return;
+
+        }
+
+        data.forEach(row => {
+
+          const tr = document.createElement("tr");
+
+          const values = [
+
+            row.id,
+
+            row.item,
+
+            row.borrower
+
+          ];
+
+          values.forEach(value => {
+
+            const td = document.createElement("td");
+
+            td.textContent = value ?? "-";
+
+            tr.appendChild(td);
+
+          });
+
+          // สถานะการคืน
+
+          const statusTd = document.createElement("td");
+
+          const statusSpan = document.createElement("span");
+
+          statusSpan.textContent = row.status ?? "-";
+
+          statusSpan.className = "status";
+
+          if (row.status === "คืนแล้ว") {
+
+            statusSpan.classList.add("returned");
+
+          } else {
+
+            statusSpan.classList.add("borrowed");
+
+          }
+
+          statusTd.appendChild(statusSpan);
+
+          tr.appendChild(statusTd);
+
+          // วันที่ยืม
+
+          const dateTd = document.createElement("td");
+
+          if (row.created_at) {
+
+            const date = new Date(row.created_at);
+
+            dateTd.textContent = date.toLocaleString("th-TH");
+
+          } else {
+
+            dateTd.textContent = "-";
+
+          }
+
+          tr.appendChild(dateTd);
+
+          tableBody.appendChild(tr);
+
+        });
+
+      } catch (error) {
+
+        errorBox.style.display = "block";
+
+        errorBox.textContent =
+
+          "เกิดข้อผิดพลาด: " + error.message;
+
+      } finally {
+
+        loading.style.display = "none";
+
+      }
+
+    }
+
+    // โหลดข้อมูลเมื่อเปิดหน้าเว็บ
+
+    loadData();
+
+  </script>
+
+</body>
+
+</html>
