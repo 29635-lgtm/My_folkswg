@@ -1,326 +1,402 @@
-
-
 <!DOCTYPE html>
 
 <html lang="th">
 
 <head>
 
-<meta charset="UTF-8">
+  <meta charset="UTF-8" />
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-<title>RISK MAP | แผนที่เตือนภัย</title>
+  <title>Risk Map | แผนที่แจ้งเตือนจุดเสี่ยง</title>
 
-<link rel="stylesheet"
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
-href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
 
-<style>
+    :root {
 
-* {
+      --navy:#172554;
 
-  box-sizing: border-box;
+      --blue:#2563eb;
 
-}
+      --pale:#eff6ff;
 
-body {
+      --ink:#172033;
 
-  margin: 0;
+      --muted:#64748b;
 
-  font-family: Arial, sans-serif;
+      --line:#dbe4f0;
 
-  background: #f1f5f9;
+      --bg:#f5f8ff;
 
-  color: #1e293b;
+    }
 
-}
+    * { box-sizing:border-box; }
 
-header {
+    body {
 
-  background: #172554;
+      margin:0;
 
-  color: white;
+      font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
 
-  padding: 20px;
+      background:var(--bg);
 
-  display: flex;
+      color:var(--ink);
 
-  justify-content: space-between;
+    }
 
-  align-items: center;
+    header {
 
-  flex-wrap: wrap;
+      background:linear-gradient(120deg,#172554,#1d4ed8);
 
-  gap: 10px;
+      color:white;
 
-}
+      padding:16px 20px;
 
-header h1 {
+      display:flex;
 
-  margin: 0;
+      align-items:center;
 
-  font-size: 25px;
+      justify-content:space-between;
 
-}
+      gap:12px;
 
-header p {
+      box-shadow:0 4px 18px #17255425;
 
-  margin: 6px 0 0;
+    }
 
-  color: #cbd5e1;
+    .brand { display:flex;align-items:center;gap:12px; }
 
-}
+    .logo { font-size:30px; }
 
-.container {
+    .brand h1 { font-size:21px;margin:0; }
 
-  max-width: 1200px;
+    .brand p { font-size:12px;margin:3px 0 0;color:#dbeafe; }
 
-  padding: 18px;
+    .status {
 
-  margin: auto;
+      font-size:12px;
 
-}
+      background:#ffffff20;
 
-.topbar {
+      border:1px solid #ffffff40;
 
-  display: flex;
+      padding:7px 10px;
 
-  justify-content: space-between;
+      border-radius:99px;
 
-  align-items: center;
+    }
 
-  gap: 12px;
+    main {
 
-  flex-wrap: wrap;
+      max-width:1200px;
 
-  margin-bottom: 15px;
+      margin:18px auto;
 
-}
+      padding:0 14px;
 
-.count {
+      display:grid;
 
-  background: white;
+      grid-template-columns:minmax(0,1.6fr) minmax(290px,.8fr);
 
-  padding: 13px 18px;
+      gap:16px;
 
-  border-radius: 10px;
+    }
 
-  font-weight: bold;
+    .panel {
 
-}
+      background:white;
 
-button {
+      border:1px solid var(--line);
 
-  background: #2563eb;
+      border-radius:18px;
 
-  color: white;
+      overflow:hidden;
 
-  border: none;
+      box-shadow:0 5px 18px #1e3a8a0c;
 
-  border-radius: 9px;
+    }
 
-  padding: 12px 18px;
+    .panel-head {
 
-  font-size: 15px;
+      padding:15px 17px;
 
-  cursor: pointer;
+      border-bottom:1px solid var(--line);
 
-}
+      display:flex;
 
-button:hover {
+      justify-content:space-between;
 
-  background: #1d4ed8;
+      align-items:center;
 
-}
+      gap:8px;
 
-button:disabled {
+    }
 
-  opacity: .6;
+    .panel-head h2 { font-size:16px;margin:0; }
 
-  cursor: not-allowed;
+    #map { height:650px;width:100%;z-index:1; }
 
-}
+    .map-note {
 
-#map {
+      padding:10px 15px;
 
-  height: 58vh;
+      color:var(--muted);
 
-  min-height: 350px;
+      font-size:12px;
 
-  width: 100%;
+      border-top:1px solid var(--line);
 
-  border-radius: 14px;
+    }
 
-  border: 1px solid #cbd5e1;
+    .form-wrap { padding:16px; }
 
-  z-index: 1;
+    .hint {
 
-}
+      background:var(--pale);
 
-.legend {
+      color:#1e40af;
 
-  display: flex;
+      border-radius:12px;
 
-  flex-wrap: wrap;
+      padding:11px 12px;
 
-  gap: 16px;
+      font-size:12px;
 
-  padding: 15px 2px;
+      margin-bottom:14px;
 
-  font-size: 14px;
+    }
 
-}
+    label {
 
-.dot {
+      display:block;
 
-  display: inline-block;
+      font-size:13px;
 
-  width: 12px;
+      font-weight:650;
 
-  height: 12px;
+      margin:12px 0 6px;
 
-  border-radius: 50%;
+    }
 
-  margin-right: 5px;
+    input,textarea,select {
 
-}
+      width:100%;
 
-.panel {
+      padding:11px 12px;
 
-  background: white;
+      border:1px solid #cbd5e1;
 
-  padding: 22px;
+      border-radius:10px;
 
-  border-radius: 14px;
+      font:inherit;
 
-  margin-top: 18px;
+      font-size:14px;
 
-  box-shadow: 0 2px 8px #0000000d;
+      background:white;
 
-}
+      color:var(--ink);
 
-.panel h2 {
+      outline:none;
 
-  margin-top: 0;
+    }
 
-}
+    input:focus,textarea:focus,select:focus {
 
-label {
+      border-color:var(--blue);
 
-  display: block;
+      box-shadow:0 0 0 3px #2563eb18;
 
-  font-weight: bold;
+    }
 
-  margin-top: 15px;
+    textarea { resize:vertical;min-height:88px; }
 
-  font-size: 14px;
+    .coords {
 
-}
+      display:grid;
 
-input, textarea, select {
+      grid-template-columns:1fr 1fr;
 
-  width: 100%;
+      gap:8px;
 
-  padding: 12px;
+    }
 
-  margin-top: 7px;
+    .coords input { background:#f8fafc; }
 
-  border: 1px solid #cbd5e1;
+    .btn {
 
-  border-radius: 8px;
+      border:0;
 
-  font-size: 15px;
+      border-radius:11px;
 
-  font-family: inherit;
+      padding:11px 14px;
 
-}
+      font:inherit;
 
-textarea {
+      font-weight:700;
 
-  resize: vertical;
+      cursor:pointer;
 
-}
+    }
 
-.hint {
+    .primary {
 
-  color: #64748b;
+      background:var(--blue);
 
-  font-size: 13px;
+      color:white;
 
-}
+      width:100%;
 
-.error {
+      margin-top:15px;
 
-  display: none;
+    }
 
-  background: #fee2e2;
+    .primary:disabled { opacity:.6;cursor:wait; }
 
-  border: 1px solid #fca5a5;
+    .secondary {
 
-  color: #991b1b;
+      background:#eff6ff;
 
-  border-radius: 10px;
+      color:#1d4ed8;
 
-  padding: 14px;
+      font-size:12px;
 
-  margin-bottom: 15px;
+    }
 
-  overflow-wrap: anywhere;
+    .location-help {
 
-}
+      font-size:11px;
 
-.success {
+      color:var(--muted);
 
-  color: #15803d;
+      margin-top:6px;
 
-  margin-top: 12px;
+    }
 
-}
+    #message { font-size:13px;margin-top:10px;line-height:1.5; }
 
-#message {
+    .error { color:#b91c1c; }
 
-  margin-top: 12px;
+    .success { color:#15803d; }
 
-  overflow-wrap: anywhere;
+    .muted { color:var(--muted); }
 
-}
+    .area-status {
 
-footer {
+      margin:12px 16px 0;
 
-  text-align: center;
+      padding:11px 12px;
 
-  padding: 25px;
+      border-radius:12px;
 
-  color: #64748b;
+      background:#f1f5f9;
 
-  font-size: 13px;
+      color:#334155;
 
-}
+      font-size:12px;
 
-@media(max-width:600px) {
+      line-height:1.55;
 
-  header h1 {
+    }
 
-    font-size: 21px;
+    .area-status.good { background:#ecfdf5;color:#166534; }
 
-  }
+    .area-status.empty { background:#eff6ff;color:#1d4ed8; }
 
-  .container {
+    .area-status.error { background:#fef2f2;color:#b91c1c; }
 
-    padding: 12px;
+    .list { padding:0 16px 14px; }
 
-  }
+    .list-head {
 
-  #map {
+      display:flex;
 
-    height: 50vh;
+      align-items:center;
 
-  }
+      justify-content:space-between;
 
-}
+      padding:13px 0 8px;
 
-</style>
+    }
+
+    .list-head h3 { font-size:14px;margin:0; }
+
+    .risk-item {
+
+      border-top:1px solid var(--line);
+
+      padding:11px 0;
+
+      cursor:pointer;
+
+    }
+
+    .risk-item strong { display:block;font-size:13px; }
+
+    .risk-item small {
+
+      display:block;
+
+      color:var(--muted);
+
+      font-size:11px;
+
+      margin-top:4px;
+
+    }
+
+    .tag {
+
+      display:inline-block;
+
+      font-size:11px;
+
+      padding:3px 8px;
+
+      border-radius:99px;
+
+      margin-top:6px;
+
+      background:#fef2f2;
+
+      color:#b91c1c;
+
+    }
+
+    .tag.flood { background:#eff6ff;color:#1d4ed8; }
+
+    .tag.fire { background:#fff7ed;color:#c2410c; }
+
+    .tag.other { background:#f5f3ff;color:#6d28d9; }
+
+    footer {
+
+      text-align:center;
+
+      color:#94a3b8;
+
+      font-size:11px;
+
+      padding:12px;
+
+    }
+
+    @media(max-width:800px) {
+
+      main { grid-template-columns:1fr;margin:12px auto; }
+
+      #map { height:55vh;min-height:360px; }
+
+      header { padding:13px 15px; }
+
+      .brand h1 { font-size:18px; }
+
+      .status { font-size:10px; }
+
+    }
+
+  </style>
 
 </head>
 
@@ -328,143 +404,171 @@ footer {
 
 <header>
 
-  <div>
+  <div class="brand">
 
-    <h1>🗺️ RISK MAP</h1>
+    <div class="logo">📍</div>
 
-    <p>แผนที่แจ้งเตือนจุดเสี่ยงใกล้ตัว</p>
+    <div>
 
-  </div>
+      <h1>RISK MAP</h1>
 
-  <div>ระบบเฝ้าระวังภัยชุมชน</div>
-
-</header>
-
-<main class="container">
-
-  <div id="errorPanel" class="error">
-
-    <b>⚠️ เกิดข้อผิดพลาด</b>
-
-    <div id="errorMessage"></div>
-
-  </div>
-
-  <div class="topbar">
-
-    <div class="count">
-
-      จุดเสี่ยงทั้งหมด:
-
-      <span id="total">0</span> จุด
+      <p>แผนที่แจ้งเตือนจุดเสี่ยงใกล้ตัว</p>
 
     </div>
 
-    <button id="refreshBtn" onclick="loadRisks()">
-
-      ↻ รีเฟรชแผนที่
-
-    </button>
-
   </div>
 
-  <div id="map"></div>
+  <div class="status" id="connection">กำลังเชื่อมต่อฐานข้อมูล…</div>
 
-  <div class="legend">
+</header>
 
-    <span><i class="dot" style="background:red"></i>อันตราย</span>
-
-    <span><i class="dot" style="background:orange"></i>ระมัดระวัง</span>
-
-    <span><i class="dot" style="background:#2563eb"></i>ข้อมูลทั่วไป</span>
-
-  </div>
+<main>
 
   <section class="panel">
 
-    <h2>📢 แจ้งเหตุอันตราย</h2>
+    <div class="panel-head">
 
-    <p class="hint">
+      <h2>🗺️ แผนที่จุดเสี่ยง</h2>
 
-      คลิกตำแหน่งบนแผนที่เพื่อเลือกจุดที่ต้องการแจ้งเหตุ
+      <button class="btn secondary" id="reload">↻ โหลดข้อมูลใหม่</button>
 
-    </p>
+    </div>
 
-    <form id="riskForm">
+    <div id="map"></div>
 
-      <label>ชื่อเหตุการณ์</label>
+    <div class="map-note">
 
-      <input id="title" type="text"
+      แตะบนแผนที่เพื่อเลือกตำแหน่งสำหรับแจ้งเหตุ หรือแตะหมุดเพื่อดูรายละเอียด
 
-        placeholder="เช่น น้ำท่วม ถนนชำรุด" required>
-
-      <label>ประเภทความเสี่ยง</label>
-
-      <select id="risk_type" required>
-
-        <option value="">-- เลือกประเภท --</option>
-
-        <option value="น้ำท่วม">น้ำท่วม</option>
-
-        <option value="อุบัติเหตุ">อุบัติเหตุ</option>
-
-        <option value="ไฟไหม้">ไฟไหม้</option>
-
-        <option value="ถนนชำรุด">ถนนชำรุด</option>
-
-        <option value="สิ่งกีดขวาง">สิ่งกีดขวาง</option>
-
-        <option value="อื่นๆ">อื่นๆ</option>
-
-      </select>
-
-      <label>รายละเอียดเหตุการณ์</label>
-
-      <textarea id="description" rows="4"
-
-        placeholder="อธิบายรายละเอียดอันตราย"
-
-        required></textarea>
-
-      <label>Latitude</label>
-
-      <input id="latitude" type="number"
-
-        step="any" readonly required>
-
-      <label>Longitude</label>
-
-      <input id="longitude" type="number"
-
-        step="any" readonly required>
-
-      <p class="hint" id="locationHint">
-
-        ยังไม่ได้เลือกตำแหน่งบนแผนที่
-
-      </p>
-
-      <button type="submit" id="submitBtn">
-
-        + บันทึกจุดเสี่ยง
-
-      </button>
-
-      <div id="message" aria-live="polite"></div>
-
-    </form>
+    </div>
 
   </section>
+
+  <aside>
+
+    <section class="panel">
+
+      <div class="panel-head">
+
+        <h2>🚨 แจ้งเหตุ / เพิ่มจุดเสี่ยง</h2>
+
+      </div>
+
+      <div class="form-wrap">
+
+        <div class="hint">
+
+          เลือกจังหวัดและอำเภอเพื่อดูรายงานในพื้นที่
+
+          จากนั้นแตะตำแหน่งบนแผนที่เพื่อระบุจุดเกิดเหตุให้แม่นยำก่อนส่งรายงาน
+
+        </div>
+
+        <label for="provinceSelect">จังหวัด</label>
+
+        <select id="provinceSelect">
+
+          <option value="">กำลังโหลดรายชื่อจังหวัด…</option>
+
+        </select>
+
+        <label for="districtSelect">อำเภอ / เขต</label>
+
+        <select id="districtSelect" disabled>
+
+          <option value="">เลือกจังหวัดก่อน</option>
+
+        </select>
+
+        <div id="locationHelp" class="location-help">
+
+          เลือกจังหวัดและอำเภอเพื่อเริ่มต้น
+
+        </div>
+
+        <form id="riskForm">
+
+          <label for="title">ชื่อเหตุการณ์ *</label>
+
+          <input id="title" maxlength="120" placeholder="เช่น พบสายไฟขาด" required />
+
+          <label for="description">รายละเอียด</label>
+
+          <textarea id="description" maxlength="1500"
+
+            placeholder="อธิบายรายละเอียดหรือข้อควรระวัง"></textarea>
+
+          <label for="risk_type">ประเภทความเสี่ยง *</label>
+
+          <select id="risk_type" required>
+
+            <option value="น้ำท่วม">น้ำท่วม</option>
+
+            <option value="อุบัติเหตุ">อุบัติเหตุ</option>
+
+            <option value="ไฟไหม้">ไฟไหม้</option>
+
+            <option value="ถนนชำรุด">ถนนชำรุด</option>
+
+            <option value="อื่น ๆ">อื่น ๆ</option>
+
+          </select>
+
+          <label>พิกัดจุดเกิดเหตุ (แตะแผนที่เพื่อระบุจุด)</label>
+
+          <div class="coords">
+
+            <input id="latitude" placeholder="ละติจูด" readonly required />
+
+            <input id="longitude" placeholder="ลองจิจูด" readonly required />
+
+          </div>
+
+          <button class="btn primary" id="submitBtn" type="submit">
+
+            ส่งรายงานจุดเสี่ยง
+
+          </button>
+
+          <div id="message" role="status"></div>
+
+        </form>
+
+      </div>
+
+      <div id="areaStatus" class="area-status">
+
+        เลือกจังหวัดและอำเภอเพื่อดูว่ามีรายงานในพื้นที่หรือไม่
+
+      </div>
+
+      <div class="list">
+
+        <div class="list-head">
+
+          <h3>รายงานในพื้นที่ที่เลือก</h3>
+
+          <span class="muted" id="count">0 รายการ</span>
+
+        </div>
+
+        <div id="riskList">
+
+          <p class="muted">กรุณาเลือกพื้นที่</p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </aside>
 
 </main>
 
 <footer>
 
-  RISK MAP | แผนที่แจ้งเตือนอันตรายในพื้นที่
-
-  <br>
-
-  โปรดตรวจสอบข้อมูลก่อนตัดสินใจเดินทาง
+  Risk Map · โปรดตรวจสอบข้อมูลจากหน่วยงานที่เกี่ยวข้องก่อนเดินทาง
 
 </footer>
 
@@ -472,407 +576,679 @@ footer {
 
 <script>
 
-// =====================================
+  // ใส่ Project URL จริงจาก Supabase
 
-// SUPABASE CONFIGURATION
+  const SUPABASE_URL = 'ใส่_PROJECT_URL_ตรงนี้';
 
-// =====================================
+  // ใช้ Publishable key เท่านั้น ห้ามใส่ Secret key
 
-const SUPABASE_URL = 'ใส่_PROJECT_URL';
+  const SUPABASE_KEY = 'sb_publishable_whYKH97d5ZemfQAQ-cZuIg_YjLAaJ34';
 
-const SUPABASE_KEY = 'sb_publishable_whYKH97d5ZemfQAQ-cZuIg_YjLAaJ34';
+  const TABLE = 'risk';
 
-// =====================================
+  const $ = id => document.getElementById(id);
 
-// MAP INITIALIZATION
+  // สร้างแผนที่ประเทศไทย
 
-// =====================================
+  const map = L.map('map').setView([15.87, 100.9925], 6);
 
-const map = L.map('map').setView(
+  const baseMap = L.tileLayer(
 
-  [15.8700, 100.9925], 6
-
-);
-
-L.tileLayer(
-
-  'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-
-  {
-
-    attribution: '&copy; OpenStreetMap contributors',
-
-    maxZoom: 19
-
-  }
-
-).addTo(map);
-
-const markers = L.layerGroup().addTo(map);
-
-let selectedMarker = null;
-
-// =====================================
-
-// SUPABASE REQUEST
-
-// =====================================
-
-async function supabaseRequest(path, options = {}) {
-
-  if (
-
-    !SUPABASE_URL.startsWith('https://') ||
-
-    SUPABASE_URL.includes('ใส่_') ||
-
-    !SUPABASE_KEY
-
-  ) {
-
-    throw new Error('กรุณาตั้งค่า Supabase URL และ Publishable Key');
-
-  }
-
-  const response = await fetch(
-
-    SUPABASE_URL + '/rest/v1/' + path,
+    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
 
     {
 
-      ...options,
+      maxZoom:19,
 
-      headers: {
+      attribution:'&copy; OpenStreetMap'
 
-        'apikey': SUPABASE_KEY,
+    }
 
-        'Authorization': 'Bearer ' + SUPABASE_KEY,
+  ).addTo(map);
 
-        'Content-Type': 'application/json',
+  baseMap.on('tileerror', () => {
 
-        ...options.headers
+    $('connection').textContent = 'โหลดภาพแผนที่ไม่สำเร็จ';
+
+  });
+
+  setTimeout(() => map.invalidateSize(), 300);
+
+  const markers = L.layerGroup().addTo(map);
+
+  let selectedMarker = null;
+
+  let allRisks = [];
+
+  let selectedAreaGeoJSON = null;
+
+  let selectedAreaLayer = null;
+
+  let selectedAreaName = '';
+
+  let provinces = [];
+
+  let districts = [];
+
+  function configured() {
+
+    return SUPABASE_URL.startsWith('https://') &&
+
+      SUPABASE_URL.includes('.supabase.co') &&
+
+      !SUPABASE_URL.includes('ใส่_') &&
+
+      SUPABASE_KEY.startsWith('sb_publishable_');
+
+  }
+
+  function headers(extra={}) {
+
+    return {
+
+      'apikey':SUPABASE_KEY,
+
+      'Authorization':'Bearer '+SUPABASE_KEY,
+
+      'Content-Type':'application/json',
+
+      ...extra
+
+    };
+
+  }
+
+  function escapeHtml(value) {
+
+    return String(value ?? '').replace(/[&<>"']/g,c=>({
+
+      '&':'&amp;',
+
+      '<':'&lt;',
+
+      '>':'&gt;',
+
+      '"':'&quot;',
+
+      "'":'&#39;'
+
+    }[c]));
+
+  }
+
+  function typeClass(type) {
+
+    if (String(type).includes('น้ำ')) return 'flood';
+
+    if (String(type).includes('ไฟ')) return 'fire';
+
+    return 'other';
+
+  }
+
+  function markerColor(type) {
+
+    if (String(type).includes('น้ำ')) return '#2563eb';
+
+    if (String(type).includes('ไฟ')) return '#ea580c';
+
+    if (String(type).includes('อุบัติเหตุ')) return '#dc2626';
+
+    return '#7c3aed';
+
+  }
+
+  function markerIcon(type) {
+
+    const color = markerColor(type);
+
+    return L.divIcon({
+
+      className:'',
+
+      html:`<div style="
+
+        width:30px;
+
+        height:30px;
+
+        border-radius:50% 50% 50% 0;
+
+        transform:rotate(-45deg);
+
+        background:${color};
+
+        border:3px solid white;
+
+        box-shadow:0 2px 7px #0005">
+
+        <div style="
+
+          transform:rotate(45deg);
+
+          color:white;
+
+          text-align:center;
+
+          font-weight:bold;
+
+          line-height:24px">!</div>
+
+      </div>`,
+
+      iconSize:[30,30],
+
+      iconAnchor:[15,30],
+
+      popupAnchor:[0,-28]
+
+    });
+
+  }
+
+  function dateText(value) {
+
+    if (!value) return 'ไม่ระบุเวลา';
+
+    const d = new Date(value);
+
+    return isNaN(d) ? 'ไม่ระบุเวลา' :
+
+      d.toLocaleString('th-TH',{
+
+        dateStyle:'medium',
+
+        timeStyle:'short'
+
+      });
+
+  }
+
+  function setSelectedLocation(lat,lng,label) {
+
+    $('latitude').value = Number(lat).toFixed(6);
+
+    $('longitude').value = Number(lng).toFixed(6);
+
+    if (selectedMarker) map.removeLayer(selectedMarker);
+
+    selectedMarker = L.marker(
+
+      [lat,lng],
+
+      {icon:markerIcon('เลือกตำแหน่ง')}
+
+    ).addTo(map).bindPopup(label || 'ตำแหน่งที่เลือก').openPopup();
+
+    $('locationHelp').textContent = label || 'เลือกตำแหน่งแล้ว';
+
+  }
+
+  function setAreaStatus(message,kind='') {
+
+    $('areaStatus').className =
+
+      'area-status' + (kind ? ' ' + kind : '');
+
+    $('areaStatus').textContent = message;
+
+  }
+
+  function pointInRing(point,ring) {
+
+    const x = point[0], y = point[1];
+
+    let inside = false;
+
+    for (
+
+      let i=0,j=ring.length-1;
+
+      i<ring.length;
+
+      j=i++
+
+    ) {
+
+      const xi=ring[i][0], yi=ring[i][1];
+
+      const xj=ring[j][0], yj=ring[j][1];
+
+      const intersect =
+
+        ((yi>y)!==(yj>y)) &&
+
+        (x<(xj-xi)*(y-yi)/((yj-yi)||1e-12)+xi);
+
+      if (intersect) inside=!inside;
+
+    }
+
+    return inside;
+
+  }
+
+  function pointInGeoJSON(lat,lng,geometry) {
+
+    if (!geometry) return false;
+
+    const polygons = geometry.type === 'Polygon'
+
+      ? [geometry.coordinates]
+
+      : geometry.type === 'MultiPolygon'
+
+        ? geometry.coordinates
+
+        : [];
+
+    return polygons.some(rings => {
+
+      if (!rings.length || !pointInRing([lng,lat],rings[0])) {
+
+        return false;
 
       }
 
-    }
+      return !rings.slice(1).some(
 
-  );
-
-  if (!response.ok) {
-
-    throw new Error(
-
-      'Supabase Error ' + response.status +
-
-      ': ' + await response.text()
-
-    );
-
-  }
-
-  if (response.status === 204) return null;
-
-  return response.json();
-
-}
-
-// =====================================
-
-// MARKER COLORS
-
-// =====================================
-
-function getColor(type) {
-
-  if (['น้ำท่วม', 'ไฟไหม้', 'อุบัติเหตุ'].includes(type)) {
-
-    return 'red';
-
-  }
-
-  if (['ถนนชำรุด', 'สิ่งกีดขวาง'].includes(type)) {
-
-    return 'orange';
-
-  }
-
-  return '#2563eb';
-
-}
-
-// =====================================
-
-// LOAD RISK DATA
-
-// =====================================
-
-async function loadRisks() {
-
-  const errorPanel = document.getElementById('errorPanel');
-
-  const errorMessage = document.getElementById('errorMessage');
-
-  const refreshBtn = document.getElementById('refreshBtn');
-
-  errorPanel.style.display = 'none';
-
-  refreshBtn.disabled = true;
-
-  try {
-
-    const data = await supabaseRequest(
-
-      'risk?select=id,title,description,risk_type,latitude,longitude,created_at&order=created_at.desc'
-
-    );
-
-    markers.clearLayers();
-
-    let count = 0;
-
-    data.forEach(risk => {
-
-      const lat = Number(risk.latitude);
-
-      const lng = Number(risk.longitude);
-
-      if (
-
-        !Number.isFinite(lat) ||
-
-        !Number.isFinite(lng) ||
-
-        lat < -90 || lat > 90 ||
-
-        lng < -180 || lng > 180
-
-      ) return;
-
-      count++;
-
-      const color = getColor(risk.risk_type);
-
-      const marker = L.circleMarker(
-
-        [lat, lng],
-
-        {
-
-          radius: 10,
-
-          color: color,
-
-          fillColor: color,
-
-          fillOpacity: 0.8,
-
-          weight: 2
-
-        }
+        hole => pointInRing([lng,lat],hole)
 
       );
 
-      const popup = document.createElement('div');
-
-      const title = document.createElement('b');
-
-      title.textContent = risk.title || 'ไม่ระบุชื่อ';
-
-      const type = document.createElement('p');
-
-      type.textContent = 'ประเภท: ' + (risk.risk_type || '-');
-
-      const description = document.createElement('p');
-
-      description.textContent = risk.description || '-';
-
-      const date = document.createElement('small');
-
-      date.textContent = risk.created_at
-
-        ? new Date(risk.created_at).toLocaleString('th-TH')
-
-        : '';
-
-      popup.append(title, type, description, date);
-
-      marker.bindPopup(popup);
-
-      marker.addTo(markers);
-
     });
 
-    document.getElementById('total').textContent = count;
+  }
 
-    if (data.length > 0 && count === 0) {
+  function renderAreaRisks() {
 
-      throw new Error('พบข้อมูล แต่พิกัดไม่ถูกต้อง กรุณาตรวจสอบ Latitude และ Longitude');
+    markers.clearLayers();
+
+    $('riskList').innerHTML = '';
+
+    if (!selectedAreaGeoJSON) {
+
+      $('count').textContent = '— รายการ';
+
+      $('riskList').innerHTML =
+
+        '<p class="muted">เลือกจังหวัดและอำเภอก่อน</p>';
+
+      return;
 
     }
 
-  } catch (error) {
+    const found = allRisks.filter(item => {
 
-    errorPanel.style.display = 'block';
+      const lat = Number(item.latitude);
 
-    errorMessage.textContent = error.message;
+      const lng = Number(item.longitude);
 
-  } finally {
+      return Number.isFinite(lat) &&
 
-    refreshBtn.disabled = false;
+        Number.isFinite(lng) &&
 
-  }
-
-}
-
-// =====================================
-
-// SELECT LOCATION
-
-// =====================================
-
-map.on('click', function(e) {
-
-  const lat = e.latlng.lat;
-
-  const lng = e.latlng.lng;
-
-  document.getElementById('latitude').value =
-
-    lat.toFixed(7);
-
-  document.getElementById('longitude').value =
-
-    lng.toFixed(7);
-
-  document.getElementById('locationHint').textContent =
-
-    'เลือกตำแหน่งแล้ว: ' +
-
-    lat.toFixed(5) + ', ' + lng.toFixed(5);
-
-  if (selectedMarker) {
-
-    map.removeLayer(selectedMarker);
-
-  }
-
-  selectedMarker = L.marker([lat, lng])
-
-    .addTo(map)
-
-    .bindPopup('ตำแหน่งที่เลือก')
-
-    .openPopup();
-
-});
-
-// =====================================
-
-// SUBMIT RISK REPORT
-
-// =====================================
-
-document.getElementById('riskForm')
-
-.addEventListener('submit', async function(e) {
-
-  e.preventDefault();
-
-  const btn = document.getElementById('submitBtn');
-
-  const message = document.getElementById('message');
-
-  const title = document.getElementById('title').value.trim();
-
-  const description = document.getElementById('description').value.trim();
-
-  const risk_type = document.getElementById('risk_type').value;
-
-  const lat = document.getElementById('latitude').value;
-
-  const lng = document.getElementById('longitude').value;
-
-  if (!title || !description || !risk_type) {
-
-    message.textContent = 'กรุณากรอกข้อมูลให้ครบ';
-
-    return;
-
-  }
-
-  if (lat === '' || lng === '') {
-
-    message.textContent = 'กรุณาเลือกตำแหน่งบนแผนที่';
-
-    return;
-
-  }
-
-  const latitude = Number(lat);
-
-  const longitude = Number(lng);
-
-  if (
-
-    !Number.isFinite(latitude) ||
-
-    !Number.isFinite(longitude) ||
-
-    latitude < -90 || latitude > 90 ||
-
-    longitude < -180 || longitude > 180
-
-  ) {
-
-    message.textContent = 'พิกัดไม่ถูกต้อง';
-
-    return;
-
-  }
-
-  btn.disabled = true;
-
-  btn.textContent = 'กำลังบันทึก...';
-
-  message.textContent = '';
-
-  try {
-
-    await supabaseRequest('risk', {
-
-      method: 'POST',
-
-      headers: {
-
-        'Prefer': 'return=minimal'
-
-      },
-
-      body: JSON.stringify({
-
-        title,
-
-        description,
-
-        risk_type,
-
-        latitude,
-
-        longitude
-
-      })
+        pointInGeoJSON(lat,lng,selectedAreaGeoJSON);
 
     });
 
-    message.textContent = 'บันทึกข้อมูลสำเร็จ!';
+    $('count').textContent = `${found.length} รายการ`;
 
-    message.className = 'success';
+    if (!found.length) {
 
-    document.getElementById('riskForm').reset();
+      $('riskList').innerHTML =
 
-    document.getElementById('locationHint').textContent =
+        '<p class="muted">ยังไม่มีรายงานจุดเสี่ยงในอำเภอนี้</p>';
 
-      'ยังไม่ได้เลือกตำแหน่งบนแผนที่';
+      setAreaStatus(
+
+        `ยังไม่พบรายงานจุดเสี่ยงใน${selectedAreaName} จากข้อมูลที่บันทึกไว้`,
+
+        'empty'
+
+      );
+
+      return;
+
+    }
+
+    const totals = {};
+
+    found.forEach(item => {
+
+      totals[item.risk_type] =
+
+        (totals[item.risk_type] || 0) + 1;
+
+      const lat = Number(item.latitude);
+
+      const lng = Number(item.longitude);
+
+      const popup = `
+
+        <b>${escapeHtml(item.title)}</b><br>
+
+        ${escapeHtml(item.risk_type)}<br>
+
+        ${escapeHtml(item.description || 'ไม่มีรายละเอียด')}<br>
+
+        <small>${dateText(item.created_at)}</small>
+
+      `;
+
+      L.marker([lat,lng],{
+
+        icon:markerIcon(item.risk_type)
+
+      }).bindPopup(popup).addTo(markers);
+
+      const div = document.createElement('div');
+
+      div.className = 'risk-item';
+
+      div.innerHTML = `
+
+        <strong>${escapeHtml(item.title)}</strong>
+
+        <small>${dateText(item.created_at)}</small>
+
+        <span class="tag ${typeClass(item.risk_type)}">
+
+          ${escapeHtml(item.risk_type)}
+
+        </span>
+
+        <small>${escapeHtml(item.description || 'ไม่มีรายละเอียดเพิ่มเติม')}</small>
+
+      `;
+
+      div.addEventListener('click',() => {
+
+        map.setView([lat,lng],15);
+
+        markers.eachLayer(m => {
+
+          if (
+
+            m.getLatLng().lat === lat &&
+
+            m.getLatLng().lng === lng
+
+          ) {
+
+            m.openPopup();
+
+          }
+
+        });
+
+      });
+
+      $('riskList').appendChild(div);
+
+    });
+
+    const summary = Object.entries(totals)
+
+      .map(([type,n]) => `${type} ${n}`)
+
+      .join(' · ');
+
+    setAreaStatus(
+
+      `พบรายงาน ${found.length} รายการใน${selectedAreaName}: ${summary}`,
+
+      'good'
+
+    );
+
+  }
+
+  // โหลดรายชื่อจังหวัดและอำเภอ
+
+  async function loadThaiLocations() {
+
+    const provinceUrl =
+
+      'https://raw.githubusercontent.com/kongvut/thai-province-data/refs/heads/master/api/latest/province.json';
+
+    const districtUrl =
+
+      'https://raw.githubusercontent.com/kongvut/thai-province-data/refs/heads/master/api/latest/district.json';
+
+    try {
+
+      const [pRes,dRes] = await Promise.all([
+
+        fetch(provinceUrl),
+
+        fetch(districtUrl)
+
+      ]);
+
+      if (!pRes.ok || !dRes.ok) {
+
+        throw new Error('โหลดรายชื่อจังหวัด/อำเภอไม่สำเร็จ');
+
+      }
+
+      provinces = await pRes.json();
+
+      districts = await dRes.json();
+
+      $('provinceSelect').innerHTML =
+
+        '<option value="">เลือกจังหวัด</option>' +
+
+        provinces.map(p =>
+
+          `<option value="${p.id}">${escapeHtml(p.name.th)}</option>`
+
+        ).join('');
+
+    } catch (err) {
+
+      $('provinceSelect').innerHTML =
+
+        '<option value="">โหลดรายชื่อไม่สำเร็จ</option>';
+
+      $('locationHelp').textContent =
+
+        'โหลดรายชื่อจังหวัด/อำเภอไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้าเว็บ';
+
+    }
+
+  }
+
+  // ค้นหาขอบเขตอำเภอ
+
+  async function selectDistrictArea() {
+
+    const province = provinces.find(
+
+      p => String(p.id) === $('provinceSelect').value
+
+    );
+
+    const district = districts.find(
+
+      d => String(d.id) === $('districtSelect').value
+
+    );
+
+    if (!province || !district) return;
+
+    selectedAreaName =
+
+      `${district.prefix?.th || 'อำเภอ'}${district.name.th} จังหวัด${province.name.th}`;
+
+    $('locationHelp').textContent =
+
+      `กำลังค้นหาขอบเขต${selectedAreaName}…`;
+
+    setAreaStatus(`กำลังตรวจสอบรายงานใน${selectedAreaName}…`);
+
+    $('latitude').value = '';
+
+    $('longitude').value = '';
+
+    try {
+
+      const q = encodeURIComponent(
+
+        `${district.prefix?.th || 'อำเภอ'}${district.name.th}, ${province.name.th}, Thailand`
+
+      );
+
+      const url =
+
+        `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=th&polygon_geojson=1&q=${q}`;
+
+      const res = await fetch(url,{
+
+        headers:{'Accept':'application/json'}
+
+      });
+
+      if (!res.ok) {
+
+        throw new Error('ค้นหาขอบเขตพื้นที่ไม่สำเร็จ');
+
+      }
+
+      const results = await res.json();
+
+      if (!results.length || !results[0].geojson) {
+
+        throw new Error('ไม่พบขอบเขตอำเภอที่เลือก');
+
+      }
+
+      const place = results[0];
+
+      selectedAreaGeoJSON = place.geojson;
+
+      const lat = Number(place.lat);
+
+      const lng = Number(place.lon);
+
+      setSelectedLocation(
+
+        lat,
+
+        lng,
+
+        `จุดกึ่งกลาง${selectedAreaName} — แตะแผนที่เพื่อเลือกจุดเกิดเหตุจริง`
+
+      );
+
+      map.setView([lat,lng],11);
+
+      if (selectedAreaLayer) {
+
+        map.removeLayer(selectedAreaLayer);
+
+      }
+
+      selectedAreaLayer = L.geoJSON(selectedAreaGeoJSON,{
+
+        style:{
+
+          color:'#2563eb',
+
+          weight:2,
+
+          fillColor:'#60a5fa',
+
+          fillOpacity:0.08
+
+        }
+
+      }).addTo(map);
+
+      const bounds = selectedAreaLayer.getBounds();
+
+      if (bounds.isValid()) {
+
+        map.fitBounds(bounds,{
+
+          padding:[18,18],
+
+          maxZoom:12
+
+        });
+
+      }
+
+      renderAreaRisks();
+
+    } catch (err) {
+
+      selectedAreaGeoJSON = null;
+
+      if (selectedAreaLayer) {
+
+        map.removeLayer(selectedAreaLayer);
+
+        selectedAreaLayer = null;
+
+      }
+
+      setAreaStatus(
+
+        `ตรวจสอบพื้นที่ไม่ได้: ${err.message} กรุณาลองใหม่`,
+
+        'error'
+
+      );
+
+      $('locationHelp').textContent =
+
+        'ไม่สามารถระบุพิกัดอำเภอได้ ลองเลือกใหม่อีกครั้ง';
+
+      $('riskList').innerHTML =
+
+        '<p class="error">ไม่สามารถค้นหาขอบเขตอำเภอได้</p>';
+
+    }
+
+  }
+
+  // เมื่อเปลี่ยนจังหวัด
+
+  $('provinceSelect').addEventListener('change',() => {
+
+    const provinceId = $('provinceSelect').value;
+
+    const list = districts.filter(
+
+      d => String(d.province_id) === provinceId
+
+    );
+
+    $('districtSelect').disabled = !provinceId;
+
+    $('districtSelect').innerHTML =
+
+      '<option value="">เลือกอำเภอ / เขต</option>' +
+
+      list.map(d =>
+
+        `<option value="${d.id}">${escapeHtml((d.prefix?.th || '') + d.name.th)}</option>`
+
+      ).join('');
+
+    selectedAreaGeoJSON = null;
+
+    selectedAreaName = '';
+
+    if (selectedAreaLayer) {
+
+      map.removeLayer(selectedAreaLayer);
+
+      selectedAreaLayer = null;
+
+    }
 
     if (selectedMarker) {
 
@@ -882,31 +1258,329 @@ document.getElementById('riskForm')
 
     }
 
-    await loadRisks();
+    $('latitude').value = '';
 
-  } catch (error) {
+    $('longitude').value = '';
 
-    message.className = '';
+    markers.clearLayers();
 
-    message.textContent = 'บันทึกไม่สำเร็จ: ' + error.message;
+    $('riskList').innerHTML =
 
-  } finally {
+      '<p class="muted">เลือกอำเภอเพื่อดูรายงาน</p>';
 
-    btn.disabled = false;
+    $('count').textContent = '0 รายการ';
 
-    btn.textContent = '+ บันทึกจุดเสี่ยง';
+    setAreaStatus('เลือกอำเภอเพื่อค้นหารายงานจุดเสี่ยง');
+
+  });
+
+  $('districtSelect').addEventListener(
+
+    'change',
+
+    selectDistrictArea
+
+  );
+
+  // แตะแผนที่เพื่อเลือกตำแหน่งเกิดเหตุ
+
+  map.on('click',e => {
+
+    setSelectedLocation(
+
+      e.latlng.lat,
+
+      e.latlng.lng,
+
+      'จุดเกิดเหตุที่แตะบนแผนที่'
+
+    );
+
+  });
+
+  // โหลดข้อมูลจาก Supabase
+
+  async function loadRisks() {
+
+    if (!configured()) {
+
+      $('connection').textContent =
+
+        'ยังไม่ได้ตั้งค่า Supabase';
+
+      $('riskList').innerHTML =
+
+        '<p class="muted">ใส่ Project URL ในโค้ดก่อน จึงจะแสดงข้อมูลจากฐานข้อมูลได้</p>';
+
+      $('count').textContent = '— รายการ';
+
+      setAreaStatus(
+
+        'แผนที่และตัวเลือกจังหวัดใช้งานได้ แต่ต้องใส่ Supabase Project URL เพื่อเช็กข้อมูลรายงาน',
+
+        'error'
+
+      );
+
+      return;
+
+    }
+
+    $('connection').textContent = 'กำลังโหลดข้อมูล…';
+
+    try {
+
+      const res = await fetch(
+
+        `${SUPABASE_URL}/rest/v1/${TABLE}?select=id,title,description,risk_type,latitude,longitude,created_at&order=created_at.desc`,
+
+        {headers:headers()}
+
+      );
+
+      const data = await res.json();
+
+      if (!res.ok) {
+
+        throw new Error(data.message || data.details || 'โหลดข้อมูลไม่สำเร็จ');
+
+      }
+
+      allRisks = data;
+
+      $('connection').textContent =
+
+        'เชื่อมต่อฐานข้อมูลแล้ว';
+
+      if (selectedAreaGeoJSON) {
+
+        renderAreaRisks();
+
+      } else {
+
+        $('riskList').innerHTML =
+
+          '<p class="muted">เลือกจังหวัดและอำเภอเพื่อดูรายงานในพื้นที่</p>';
+
+        $('count').textContent =
+
+          `มีทั้งหมด ${data.length} รายการ`;
+
+        setAreaStatus(
+
+          `โหลดข้อมูลแล้วทั้งหมด ${data.length} รายการ — เลือกอำเภอเพื่อดูว่ามีรายงานอะไรในพื้นที่นั้น`
+
+        );
+
+      }
+
+    } catch (err) {
+
+      $('connection').textContent =
+
+        'เชื่อมต่อไม่สำเร็จ';
+
+      $('riskList').innerHTML =
+
+        `<p class="error">${escapeHtml(err.message)}</p>`;
+
+      setAreaStatus(
+
+        'โหลดข้อมูลจากฐานข้อมูลไม่สำเร็จ: ' + err.message,
+
+        'error'
+
+      );
+
+    }
 
   }
 
-});
+  // ส่งรายงาน
 
-// =====================================
+  $('riskForm').addEventListener('submit',async e => {
 
-// START
+    e.preventDefault();
 
-// =====================================
+    $('message').textContent = '';
 
-loadRisks();
+    $('message').className = '';
+
+    if (!configured()) {
+
+      $('message').textContent =
+
+        'ยังไม่ได้ใส่ Project URL ของ Supabase';
+
+      $('message').className = 'error';
+
+      return;
+
+    }
+
+    const title = $('title').value.trim();
+
+    const description = $('description').value.trim();
+
+    const risk_type = $('risk_type').value;
+
+    const latitude = Number($('latitude').value);
+
+    const longitude = Number($('longitude').value);
+
+    if (!title) {
+
+      $('message').textContent =
+
+        'กรุณากรอกชื่อเหตุการณ์';
+
+      $('message').className = 'error';
+
+      return;
+
+    }
+
+    if (
+
+      !$('provinceSelect').value ||
+
+      !$('districtSelect').value
+
+    ) {
+
+      $('message').textContent =
+
+        'กรุณาเลือกจังหวัดและอำเภอก่อนส่งรายงาน';
+
+      $('message').className = 'error';
+
+      return;
+
+    }
+
+    if (
+
+      !Number.isFinite(latitude) ||
+
+      !Number.isFinite(longitude) ||
+
+      !$('latitude').value ||
+
+      !$('longitude').value
+
+    ) {
+
+      $('message').textContent =
+
+        'กรุณาเลือกอำเภอให้ระบบระบุตำแหน่งก่อน';
+
+      $('message').className = 'error';
+
+      return;
+
+    }
+
+    const btn = $('submitBtn');
+
+    btn.disabled = true;
+
+    btn.textContent = 'กำลังบันทึก…';
+
+    try {
+
+      const res = await fetch(
+
+        `${SUPABASE_URL}/rest/v1/${TABLE}`,
+
+        {
+
+          method:'POST',
+
+          headers:headers({'Prefer':'return=minimal'}),
+
+          body:JSON.stringify({
+
+            title,
+
+            description,
+
+            risk_type,
+
+            latitude,
+
+            longitude
+
+          })
+
+        }
+
+      );
+
+      if (!res.ok) {
+
+        let err = {};
+
+        try {
+
+          err = await res.json();
+
+        } catch (_) {}
+
+        throw new Error(
+
+          err.message ||
+
+          err.details ||
+
+          'บันทึกไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ตาราง risk'
+
+        );
+
+      }
+
+      $('message').textContent =
+
+        'ส่งรายงานเรียบร้อยแล้ว ขอบคุณที่ช่วยแจ้งเตือน';
+
+      $('message').className = 'success';
+
+      // ล้างเฉพาะข้อมูลฟอร์ม แต่เก็บจังหวัด อำเภอ และพิกัดไว้
+
+      $('title').value = '';
+
+      $('description').value = '';
+
+      $('latitude').value = latitude.toFixed(6);
+
+      $('longitude').value = longitude.toFixed(6);
+
+      await loadRisks();
+
+    } catch (err) {
+
+      $('message').textContent =
+
+        'บันทึกไม่สำเร็จ: ' + err.message;
+
+      $('message').className = 'error';
+
+    } finally {
+
+      btn.disabled = false;
+
+      btn.textContent = 'ส่งรายงานจุดเสี่ยง';
+
+    }
+
+  });
+
+  $('reload').addEventListener('click',loadRisks);
+
+  // เริ่มต้นระบบ
+
+  loadThaiLocations();
+
+  loadRisks();
 
 </script>
 
