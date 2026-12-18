@@ -10,11 +10,11 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Risk Map | แผนที่เตือนภัย</title>
+<title>RISK MAP | แผนที่เตือนภัย</title>
 
 <link rel="stylesheet"
 
-href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
 
@@ -42,7 +42,7 @@ header {
 
   color: white;
 
-  padding: 18px 22px;
+  padding: 20px;
 
   display: flex;
 
@@ -56,19 +56,17 @@ header {
 
 }
 
-header h2 {
+header h1 {
 
   margin: 0;
 
-  font-size: 22px;
+  font-size: 25px;
 
 }
 
 header p {
 
-  margin: 5px 0 0;
-
-  font-size: 13px;
+  margin: 6px 0 0;
 
   color: #cbd5e1;
 
@@ -76,15 +74,15 @@ header p {
 
 .container {
 
-  padding: 15px;
-
   max-width: 1200px;
+
+  padding: 18px;
 
   margin: auto;
 
 }
 
-.info {
+.topbar {
 
   display: flex;
 
@@ -92,11 +90,11 @@ header p {
 
   align-items: center;
 
+  gap: 12px;
+
   flex-wrap: wrap;
 
-  gap: 10px;
-
-  margin-bottom: 12px;
+  margin-bottom: 15px;
 
 }
 
@@ -104,7 +102,7 @@ header p {
 
   background: white;
 
-  padding: 12px 18px;
+  padding: 13px 18px;
 
   border-radius: 10px;
 
@@ -112,9 +110,41 @@ header p {
 
 }
 
+button {
+
+  background: #2563eb;
+
+  color: white;
+
+  border: none;
+
+  border-radius: 9px;
+
+  padding: 12px 18px;
+
+  font-size: 15px;
+
+  cursor: pointer;
+
+}
+
+button:hover {
+
+  background: #1d4ed8;
+
+}
+
+button:disabled {
+
+  opacity: .6;
+
+  cursor: not-allowed;
+
+}
+
 #map {
 
-  height: 55vh;
+  height: 58vh;
 
   min-height: 350px;
 
@@ -132,13 +162,13 @@ header p {
 
   display: flex;
 
-  gap: 15px;
-
   flex-wrap: wrap;
 
-  padding: 12px 0;
+  gap: 16px;
 
-  font-size: 13px;
+  padding: 15px 2px;
+
+  font-size: 14px;
 
 }
 
@@ -146,9 +176,9 @@ header p {
 
   display: inline-block;
 
-  width: 11px;
+  width: 12px;
 
-  height: 11px;
+  height: 12px;
 
   border-radius: 50%;
 
@@ -156,21 +186,21 @@ header p {
 
 }
 
-.form-box {
+.panel {
 
   background: white;
 
-  padding: 20px;
+  padding: 22px;
 
   border-radius: 14px;
 
   margin-top: 18px;
 
-  box-shadow: 0 2px 8px #00000010;
+  box-shadow: 0 2px 8px #0000000d;
 
 }
 
-.form-box h3 {
+.panel h2 {
 
   margin-top: 0;
 
@@ -180,25 +210,25 @@ label {
 
   display: block;
 
-  margin-top: 12px;
-
   font-weight: bold;
+
+  margin-top: 15px;
 
   font-size: 14px;
 
 }
 
-input, select, textarea {
+input, textarea, select {
 
   width: 100%;
 
-  padding: 11px;
+  padding: 12px;
+
+  margin-top: 7px;
 
   border: 1px solid #cbd5e1;
 
   border-radius: 8px;
-
-  margin-top: 6px;
 
   font-size: 15px;
 
@@ -214,45 +244,37 @@ textarea {
 
 .hint {
 
-  font-size: 12px;
-
   color: #64748b;
 
-  margin-top: 6px;
+  font-size: 13px;
 
 }
 
-button {
+.error {
 
-  background: #2563eb;
+  display: none;
 
-  color: white;
+  background: #fee2e2;
 
-  border: none;
+  border: 1px solid #fca5a5;
 
-  padding: 12px 20px;
+  color: #991b1b;
 
-  border-radius: 8px;
+  border-radius: 10px;
 
-  cursor: pointer;
+  padding: 14px;
 
-  font-size: 15px;
+  margin-bottom: 15px;
 
-  margin-top: 15px;
-
-}
-
-button:hover {
-
-  background: #1d4ed8;
+  overflow-wrap: anywhere;
 
 }
 
-button:disabled {
+.success {
 
-  opacity: 0.6;
+  color: #15803d;
 
-  cursor: not-allowed;
+  margin-top: 12px;
 
 }
 
@@ -260,7 +282,7 @@ button:disabled {
 
   margin-top: 12px;
 
-  font-size: 14px;
+  overflow-wrap: anywhere;
 
 }
 
@@ -268,25 +290,31 @@ footer {
 
   text-align: center;
 
-  padding: 20px;
+  padding: 25px;
 
   color: #64748b;
 
-  font-size: 12px;
+  font-size: 13px;
 
 }
 
 @media(max-width:600px) {
 
-  header h2 {
+  header h1 {
 
-    font-size: 19px;
+    font-size: 21px;
+
+  }
+
+  .container {
+
+    padding: 12px;
 
   }
 
   #map {
 
-    height: 48vh;
+    height: 50vh;
 
   }
 
@@ -302,7 +330,7 @@ footer {
 
   <div>
 
-    <h2>🗺️ RISK MAP</h2>
+    <h1>🗺️ RISK MAP</h1>
 
     <p>แผนที่แจ้งเตือนจุดเสี่ยงใกล้ตัว</p>
 
@@ -312,9 +340,17 @@ footer {
 
 </header>
 
-<div class="container">
+<main class="container">
 
-  <div class="info">
+  <div id="errorPanel" class="error">
+
+    <b>⚠️ เกิดข้อผิดพลาด</b>
+
+    <div id="errorMessage"></div>
+
+  </div>
+
+  <div class="topbar">
 
     <div class="count">
 
@@ -324,7 +360,7 @@ footer {
 
     </div>
 
-    <button onclick="loadRisks()">
+    <button id="refreshBtn" onclick="loadRisks()">
 
       ↻ รีเฟรชแผนที่
 
@@ -344,13 +380,13 @@ footer {
 
   </div>
 
-  <div class="form-box">
+  <section class="panel">
 
-    <h3>📢 แจ้งเหตุอันตราย</h3>
+    <h2>📢 แจ้งเหตุอันตราย</h2>
 
     <p class="hint">
 
-      คลิกบนแผนที่เพื่อเลือกตำแหน่งที่ต้องการแจ้งเหตุ
+      คลิกตำแหน่งบนแผนที่เพื่อเลือกจุดที่ต้องการแจ้งเหตุ
 
     </p>
 
@@ -382,85 +418,75 @@ footer {
 
       </select>
 
-      <label>รายละเอียด</label>
+      <label>รายละเอียดเหตุการณ์</label>
 
-      <textarea id="description" rows="3"
+      <textarea id="description" rows="4"
 
-        placeholder="อธิบายรายละเอียดของเหตุการณ์"
+        placeholder="อธิบายรายละเอียดอันตราย"
 
         required></textarea>
 
-      <label>ละติจูด (Latitude)</label>
+      <label>Latitude</label>
 
       <input id="latitude" type="number"
 
         step="any" readonly required>
 
-      <label>ลองจิจูด (Longitude)</label>
+      <label>Longitude</label>
 
       <input id="longitude" type="number"
 
         step="any" readonly required>
 
-      <p class="hint">
+      <p class="hint" id="locationHint">
 
-        ต้องเลือกตำแหน่งจากแผนที่ก่อนบันทึก
+        ยังไม่ได้เลือกตำแหน่งบนแผนที่
 
       </p>
 
-      <button id="submitBtn" type="submit">
+      <button type="submit" id="submitBtn">
 
         + บันทึกจุดเสี่ยง
 
       </button>
 
-      <div id="message"></div>
+      <div id="message" aria-live="polite"></div>
 
     </form>
 
-  </div>
+  </section>
 
-</div>
+</main>
 
 <footer>
 
-  RISK MAP | ระบบแจ้งเตือนอันตรายในพื้นที่
+  RISK MAP | แผนที่แจ้งเตือนอันตรายในพื้นที่
 
-  <br>ข้อมูลจากผู้ใช้งาน ควรตรวจสอบก่อนเดินทาง
+  <br>
+
+  โปรดตรวจสอบข้อมูลก่อนตัดสินใจเดินทาง
 
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-<script type="module">
+<script>
 
-import { createClient }
+// =====================================
 
-from 'https://esm.sh/@supabase/supabase-js@2';
+// SUPABASE CONFIGURATION
 
-// ==================================
-
-// ใส่ข้อมูล Supabase ของคุณตรงนี้
-
-// ==================================
+// =====================================
 
 const SUPABASE_URL = 'ใส่_PROJECT_URL';
 
-const SUPABASE_KEY = 'ใส่_ANON_KEY';
+const SUPABASE_KEY = 'sb_publishable_whYKH97d5ZemfQAQ-cZuIg_YjLAaJ34';
 
-const supabase = createClient(
+// =====================================
 
-  SUPABASE_URL,
+// MAP INITIALIZATION
 
-  SUPABASE_KEY
-
-);
-
-// ==================================
-
-// สร้างแผนที่
-
-// ==================================
+// =====================================
 
 const map = L.map('map').setView(
 
@@ -482,51 +508,79 @@ L.tileLayer(
 
 ).addTo(map);
 
-const markerLayer = L.layerGroup().addTo(map);
+const markers = L.layerGroup().addTo(map);
 
 let selectedMarker = null;
 
-// ==================================
+// =====================================
 
-// เลือกตำแหน่งบนแผนที่
+// SUPABASE REQUEST
 
-// ==================================
+// =====================================
 
-map.on('click', function(e) {
+async function supabaseRequest(path, options = {}) {
 
-  const lat = e.latlng.lat;
+  if (
 
-  const lng = e.latlng.lng;
+    !SUPABASE_URL.startsWith('https://') ||
 
-  document.getElementById('latitude').value =
+    SUPABASE_URL.includes('ใส่_') ||
 
-    lat.toFixed(7);
+    !SUPABASE_KEY
 
-  document.getElementById('longitude').value =
+  ) {
 
-    lng.toFixed(7);
-
-  if (selectedMarker) {
-
-    map.removeLayer(selectedMarker);
+    throw new Error('กรุณาตั้งค่า Supabase URL และ Publishable Key');
 
   }
 
-  selectedMarker = L.marker([lat, lng])
+  const response = await fetch(
 
-    .addTo(map)
+    SUPABASE_URL + '/rest/v1/' + path,
 
-    .bindPopup('ตำแหน่งที่เลือก')
+    {
 
-    .openPopup();
+      ...options,
 
-});
+      headers: {
 
-// ==================================
+        'apikey': SUPABASE_KEY,
 
-// สีของหมุดตามประเภทเหตุการณ์
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
 
-// ==================================
+        'Content-Type': 'application/json',
+
+        ...options.headers
+
+      }
+
+    }
+
+  );
+
+  if (!response.ok) {
+
+    throw new Error(
+
+      'Supabase Error ' + response.status +
+
+      ': ' + await response.text()
+
+    );
+
+  }
+
+  if (response.status === 204) return null;
+
+  return response.json();
+
+}
+
+// =====================================
+
+// MARKER COLORS
+
+// =====================================
 
 function getColor(type) {
 
@@ -546,123 +600,177 @@ function getColor(type) {
 
 }
 
-// ==================================
+// =====================================
 
-// โหลดข้อมูลจุดเสี่ยงจาก Supabase
+// LOAD RISK DATA
 
-// ==================================
+// =====================================
 
 async function loadRisks() {
 
-  const message = document.getElementById('message');
+  const errorPanel = document.getElementById('errorPanel');
 
-  message.textContent = 'กำลังโหลดข้อมูล...';
+  const errorMessage = document.getElementById('errorMessage');
 
-  markerLayer.clearLayers();
+  const refreshBtn = document.getElementById('refreshBtn');
 
-  const { data, error } = await supabase
+  errorPanel.style.display = 'none';
 
-    .from('risk')
+  refreshBtn.disabled = true;
 
-    .select('*')
+  try {
 
-    .order('created_at', { ascending: false });
+    const data = await supabaseRequest(
 
-  if (error) {
-
-    message.textContent = 'โหลดข้อมูลไม่สำเร็จ: ' + error.message;
-
-    document.getElementById('total').textContent = '0';
-
-    return;
-
-  }
-
-  let validCount = 0;
-
-  data.forEach(risk => {
-
-    const lat = Number(risk.latitude);
-
-    const lng = Number(risk.longitude);
-
-    if (
-
-      !Number.isFinite(lat) ||
-
-      !Number.isFinite(lng) ||
-
-      lat < -90 || lat > 90 ||
-
-      lng < -180 || lng > 180
-
-    ) return;
-
-    validCount++;
-
-    const marker = L.circleMarker(
-
-      [lat, lng],
-
-      {
-
-        radius: 9,
-
-        color: getColor(risk.risk_type),
-
-        fillColor: getColor(risk.risk_type),
-
-        fillOpacity: 0.8
-
-      }
+      'risk?select=id,title,description,risk_type,latitude,longitude,created_at&order=created_at.desc'
 
     );
 
-    // สร้าง popup โดยไม่แทรก HTML จากผู้ใช้โดยตรง
+    markers.clearLayers();
 
-    const popup = document.createElement('div');
+    let count = 0;
 
-    const title = document.createElement('b');
+    data.forEach(risk => {
 
-    title.textContent = risk.title || 'ไม่ระบุชื่อ';
+      const lat = Number(risk.latitude);
 
-    const type = document.createElement('p');
+      const lng = Number(risk.longitude);
 
-    type.textContent = 'ประเภท: ' + (risk.risk_type || '-');
+      if (
 
-    const description = document.createElement('p');
+        !Number.isFinite(lat) ||
 
-    description.textContent = risk.description || '-';
+        !Number.isFinite(lng) ||
 
-    const date = document.createElement('small');
+        lat < -90 || lat > 90 ||
 
-    date.textContent = risk.created_at
+        lng < -180 || lng > 180
 
-      ? new Date(risk.created_at).toLocaleString('th-TH')
+      ) return;
 
-      : '';
+      count++;
 
-    popup.append(title, type, description, date);
+      const color = getColor(risk.risk_type);
 
-    marker.bindPopup(popup);
+      const marker = L.circleMarker(
 
-    marker.addTo(markerLayer);
+        [lat, lng],
 
-  });
+        {
 
-  document.getElementById('total').textContent =
+          radius: 10,
 
-    validCount;
+          color: color,
 
-  message.textContent = 'โหลดข้อมูลสำเร็จ';
+          fillColor: color,
+
+          fillOpacity: 0.8,
+
+          weight: 2
+
+        }
+
+      );
+
+      const popup = document.createElement('div');
+
+      const title = document.createElement('b');
+
+      title.textContent = risk.title || 'ไม่ระบุชื่อ';
+
+      const type = document.createElement('p');
+
+      type.textContent = 'ประเภท: ' + (risk.risk_type || '-');
+
+      const description = document.createElement('p');
+
+      description.textContent = risk.description || '-';
+
+      const date = document.createElement('small');
+
+      date.textContent = risk.created_at
+
+        ? new Date(risk.created_at).toLocaleString('th-TH')
+
+        : '';
+
+      popup.append(title, type, description, date);
+
+      marker.bindPopup(popup);
+
+      marker.addTo(markers);
+
+    });
+
+    document.getElementById('total').textContent = count;
+
+    if (data.length > 0 && count === 0) {
+
+      throw new Error('พบข้อมูล แต่พิกัดไม่ถูกต้อง กรุณาตรวจสอบ Latitude และ Longitude');
+
+    }
+
+  } catch (error) {
+
+    errorPanel.style.display = 'block';
+
+    errorMessage.textContent = error.message;
+
+  } finally {
+
+    refreshBtn.disabled = false;
+
+  }
 
 }
 
-// ==================================
+// =====================================
 
-// บันทึกข้อมูลแจ้งเหตุ
+// SELECT LOCATION
 
-// ==================================
+// =====================================
+
+map.on('click', function(e) {
+
+  const lat = e.latlng.lat;
+
+  const lng = e.latlng.lng;
+
+  document.getElementById('latitude').value =
+
+    lat.toFixed(7);
+
+  document.getElementById('longitude').value =
+
+    lng.toFixed(7);
+
+  document.getElementById('locationHint').textContent =
+
+    'เลือกตำแหน่งแล้ว: ' +
+
+    lat.toFixed(5) + ', ' + lng.toFixed(5);
+
+  if (selectedMarker) {
+
+    map.removeLayer(selectedMarker);
+
+  }
+
+  selectedMarker = L.marker([lat, lng])
+
+    .addTo(map)
+
+    .bindPopup('ตำแหน่งที่เลือก')
+
+    .openPopup();
+
+});
+
+// =====================================
+
+// SUBMIT RISK REPORT
+
+// =====================================
 
 document.getElementById('riskForm')
 
@@ -674,23 +782,15 @@ document.getElementById('riskForm')
 
   const message = document.getElementById('message');
 
-  const lat = document.getElementById('latitude').value;
-
-  const lng = document.getElementById('longitude').value;
-
-  if (lat === '' || lng === '') {
-
-    message.textContent = 'กรุณาเลือกตำแหน่งบนแผนที่';
-
-    return;
-
-  }
-
   const title = document.getElementById('title').value.trim();
 
   const description = document.getElementById('description').value.trim();
 
   const risk_type = document.getElementById('risk_type').value;
+
+  const lat = document.getElementById('latitude').value;
+
+  const lng = document.getElementById('longitude').value;
 
   if (!title || !description || !risk_type) {
 
@@ -700,39 +800,79 @@ document.getElementById('riskForm')
 
   }
 
+  if (lat === '' || lng === '') {
+
+    message.textContent = 'กรุณาเลือกตำแหน่งบนแผนที่';
+
+    return;
+
+  }
+
+  const latitude = Number(lat);
+
+  const longitude = Number(lng);
+
+  if (
+
+    !Number.isFinite(latitude) ||
+
+    !Number.isFinite(longitude) ||
+
+    latitude < -90 || latitude > 90 ||
+
+    longitude < -180 || longitude > 180
+
+  ) {
+
+    message.textContent = 'พิกัดไม่ถูกต้อง';
+
+    return;
+
+  }
+
   btn.disabled = true;
 
   btn.textContent = 'กำลังบันทึก...';
 
-  const { error } = await supabase
+  message.textContent = '';
 
-    .from('risk')
+  try {
 
-    .insert([{
+    await supabaseRequest('risk', {
 
-      title,
+      method: 'POST',
 
-      description,
+      headers: {
 
-      risk_type,
+        'Prefer': 'return=minimal'
 
-      latitude: Number(lat),
+      },
 
-      longitude: Number(lng)
+      body: JSON.stringify({
 
-    }]);
+        title,
 
-  if (error) {
+        description,
 
-    message.textContent =
+        risk_type,
 
-      'บันทึกไม่สำเร็จ: ' + error.message;
+        latitude,
 
-  } else {
+        longitude
+
+      })
+
+    });
 
     message.textContent = 'บันทึกข้อมูลสำเร็จ!';
 
+    message.className = 'success';
+
     document.getElementById('riskForm').reset();
+
+    document.getElementById('locationHint').textContent =
+
+      'ยังไม่ได้เลือกตำแหน่งบนแผนที่';
 
     if (selectedMarker) {
 
@@ -744,19 +884,27 @@ document.getElementById('riskForm')
 
     await loadRisks();
 
+  } catch (error) {
+
+    message.className = '';
+
+    message.textContent = 'บันทึกไม่สำเร็จ: ' + error.message;
+
+  } finally {
+
+    btn.disabled = false;
+
+    btn.textContent = '+ บันทึกจุดเสี่ยง';
+
   }
-
-  btn.disabled = false;
-
-  btn.textContent = '+ บันทึกจุดเสี่ยง';
 
 });
 
-// ==================================
+// =====================================
 
-// เริ่มต้นเว็บไซต์
+// START
 
-// ==================================
+// =====================================
 
 loadRisks();
 
