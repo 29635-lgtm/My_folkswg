@@ -1,438 +1,767 @@
 
+
 <!DOCTYPE html>
+
 <html lang="th">
+
 <head>
+
 <meta charset="UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ระบบยืม-คืนอุปกรณ์กีฬา</title>
+
+<title>Risk Map | แผนที่เตือนภัย</title>
+
+<link rel="stylesheet"
+
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 
 <style>
+
 * {
+
   box-sizing: border-box;
+
 }
 
 body {
-  font-family: Arial, sans-serif;
+
   margin: 0;
-  padding: 20px;
-  background: #f3f6fb;
-  color: #263445;
+
+  font-family: Arial, sans-serif;
+
+  background: #f1f5f9;
+
+  color: #1e293b;
+
+}
+
+header {
+
+  background: #172554;
+
+  color: white;
+
+  padding: 18px 22px;
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+}
+
+header h2 {
+
+  margin: 0;
+
+  font-size: 22px;
+
+}
+
+header p {
+
+  margin: 5px 0 0;
+
+  font-size: 13px;
+
+  color: #cbd5e1;
+
 }
 
 .container {
-  max-width: 1100px;
+
+  padding: 15px;
+
+  max-width: 1200px;
+
   margin: auto;
+
+}
+
+.info {
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  margin-bottom: 12px;
+
+}
+
+.count {
+
   background: white;
-  padding: 24px;
-  border-radius: 14px;
-  box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-}
 
-h1 {
-  text-align: center;
-  color: #2563eb;
-}
+  padding: 12px 18px;
 
-.subtitle {
-  text-align: center;
-  color: #64748b;
-  margin-bottom: 24px;
-}
-
-.borrow-form {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
   border-radius: 10px;
-  padding: 20px;
-  margin-bottom: 25px;
-}
 
-.borrow-form h2 {
-  font-size: 20px;
-  color: #2563eb;
-  margin-top: 0;
-}
-
-.form-group {
-  margin-bottom: 15px;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 7px;
   font-weight: bold;
+
 }
 
-.form-group input {
+#map {
+
+  height: 55vh;
+
+  min-height: 350px;
+
   width: 100%;
-  padding: 11px;
+
+  border-radius: 14px;
+
   border: 1px solid #cbd5e1;
-  border-radius: 7px;
-  font-size: 15px;
+
+  z-index: 1;
+
 }
 
-.field-error {
-  color: #dc2626;
+.legend {
+
+  display: flex;
+
+  gap: 15px;
+
+  flex-wrap: wrap;
+
+  padding: 12px 0;
+
   font-size: 13px;
-  margin-top: 5px;
-  min-height: 16px;
+
+}
+
+.dot {
+
+  display: inline-block;
+
+  width: 11px;
+
+  height: 11px;
+
+  border-radius: 50%;
+
+  margin-right: 5px;
+
+}
+
+.form-box {
+
+  background: white;
+
+  padding: 20px;
+
+  border-radius: 14px;
+
+  margin-top: 18px;
+
+  box-shadow: 0 2px 8px #00000010;
+
+}
+
+.form-box h3 {
+
+  margin-top: 0;
+
+}
+
+label {
+
+  display: block;
+
+  margin-top: 12px;
+
+  font-weight: bold;
+
+  font-size: 14px;
+
+}
+
+input, select, textarea {
+
+  width: 100%;
+
+  padding: 11px;
+
+  border: 1px solid #cbd5e1;
+
+  border-radius: 8px;
+
+  margin-top: 6px;
+
+  font-size: 15px;
+
+  font-family: inherit;
+
+}
+
+textarea {
+
+  resize: vertical;
+
+}
+
+.hint {
+
+  font-size: 12px;
+
+  color: #64748b;
+
+  margin-top: 6px;
+
 }
 
 button {
+
   background: #2563eb;
+
   color: white;
+
   border: none;
-  padding: 10px 18px;
+
+  padding: 12px 20px;
+
   border-radius: 8px;
+
   cursor: pointer;
-  font-size: 14px;
+
+  font-size: 15px;
+
+  margin-top: 15px;
+
 }
 
 button:hover {
+
   background: #1d4ed8;
+
 }
 
 button:disabled {
+
   opacity: 0.6;
+
   cursor: not-allowed;
+
 }
 
-.toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 15px;
-}
+#message {
 
-#count {
-  color: #64748b;
+  margin-top: 12px;
+
   font-size: 14px;
+
 }
 
-.table-wrapper {
-  width: 100%;
-  overflow-x: auto;
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
-}
+footer {
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 560px;
-}
-
-th, td {
-  padding: 13px 10px;
   text-align: center;
-  border-bottom: 1px solid #e2e8f0;
-  font-size: 14px;
-}
 
-th {
-  background: #2563eb;
-  color: white;
-}
-
-tr:hover {
-  background: #f8fafc;
-}
-
-.status {
-  display: inline-block;
-  padding: 5px 10px;
-  border-radius: 20px;
-  font-size: 12px;
-}
-
-.borrowed {
-  background: #fef3c7;
-  color: #92400e;
-}
-
-.returned {
-  background: #dcfce7;
-  color: #166534;
-}
-
-#error {
-  display: none;
-  background: #fee2e2;
-  color: #991b1b;
-  padding: 14px;
-  margin: 15px 0;
-  border-radius: 8px;
-  overflow-wrap: anywhere;
-}
-
-#loading {
-  text-align: center;
   padding: 20px;
+
   color: #64748b;
+
+  font-size: 12px;
+
 }
 
-@media (max-width: 600px) {
-  body {
-    padding: 10px;
+@media(max-width:600px) {
+
+  header h2 {
+
+    font-size: 19px;
+
   }
 
-  .container {
-    padding: 15px;
+  #map {
+
+    height: 48vh;
+
   }
+
 }
+
 </style>
+
 </head>
 
 <body>
 
+<header>
+
+  <div>
+
+    <h2>🗺️ RISK MAP</h2>
+
+    <p>แผนที่แจ้งเตือนจุดเสี่ยงใกล้ตัว</p>
+
+  </div>
+
+  <div>ระบบเฝ้าระวังภัยชุมชน</div>
+
+</header>
+
 <div class="container">
 
-<h1>🏀 ระบบยืม-คืนอุปกรณ์กีฬา</h1>
-<p class="subtitle">Sports Equipment Borrowing System</p>
+  <div class="info">
 
-<!-- ฟอร์มเพิ่มรายการ -->
-<div class="borrow-form">
+    <div class="count">
 
-  <h2>📝 เพิ่มรายการยืมอุปกรณ์</h2>
+      จุดเสี่ยงทั้งหมด:
 
-  <form id="borrowForm">
+      <span id="total">0</span> จุด
 
-    <div class="form-group">
-      <label for="item">ของที่ยืม (Item)</label>
-      <input type="text" id="item"
-        placeholder="กรอกชื่ออุปกรณ์ที่ต้องการยืม">
-      <div class="field-error" id="itemError"></div>
     </div>
 
-    <div class="form-group">
-      <label for="borrower">ผู้ยืม (Borrower)</label>
-      <input type="text" id="borrower"
-        placeholder="กรอกชื่อผู้ยืม">
-      <div class="field-error" id="borrowerError"></div>
-    </div>
+    <button onclick="loadRisks()">
 
-    <button type="submit" id="saveButton">
-      💾 บันทึกข้อมูล
+      ↻ รีเฟรชแผนที่
+
     </button>
 
-  </form>
+  </div>
+
+  <div id="map"></div>
+
+  <div class="legend">
+
+    <span><i class="dot" style="background:red"></i>อันตราย</span>
+
+    <span><i class="dot" style="background:orange"></i>ระมัดระวัง</span>
+
+    <span><i class="dot" style="background:#2563eb"></i>ข้อมูลทั่วไป</span>
+
+  </div>
+
+  <div class="form-box">
+
+    <h3>📢 แจ้งเหตุอันตราย</h3>
+
+    <p class="hint">
+
+      คลิกบนแผนที่เพื่อเลือกตำแหน่งที่ต้องการแจ้งเหตุ
+
+    </p>
+
+    <form id="riskForm">
+
+      <label>ชื่อเหตุการณ์</label>
+
+      <input id="title" type="text"
+
+        placeholder="เช่น น้ำท่วม ถนนชำรุด" required>
+
+      <label>ประเภทความเสี่ยง</label>
+
+      <select id="risk_type" required>
+
+        <option value="">-- เลือกประเภท --</option>
+
+        <option value="น้ำท่วม">น้ำท่วม</option>
+
+        <option value="อุบัติเหตุ">อุบัติเหตุ</option>
+
+        <option value="ไฟไหม้">ไฟไหม้</option>
+
+        <option value="ถนนชำรุด">ถนนชำรุด</option>
+
+        <option value="สิ่งกีดขวาง">สิ่งกีดขวาง</option>
+
+        <option value="อื่นๆ">อื่นๆ</option>
+
+      </select>
+
+      <label>รายละเอียด</label>
+
+      <textarea id="description" rows="3"
+
+        placeholder="อธิบายรายละเอียดของเหตุการณ์"
+
+        required></textarea>
+
+      <label>ละติจูด (Latitude)</label>
+
+      <input id="latitude" type="number"
+
+        step="any" readonly required>
+
+      <label>ลองจิจูด (Longitude)</label>
+
+      <input id="longitude" type="number"
+
+        step="any" readonly required>
+
+      <p class="hint">
+
+        ต้องเลือกตำแหน่งจากแผนที่ก่อนบันทึก
+
+      </p>
+
+      <button id="submitBtn" type="submit">
+
+        + บันทึกจุดเสี่ยง
+
+      </button>
+
+      <div id="message"></div>
+
+    </form>
+
+  </div>
+
 </div>
 
-<div class="toolbar">
-  <span id="count">รายการทั้งหมด: 0 รายการ</span>
-  <button onclick="loadData()">↻ โหลดข้อมูลใหม่</button>
-</div>
+<footer>
 
-<div id="error"></div>
+  RISK MAP | ระบบแจ้งเตือนอันตรายในพื้นที่
 
-<div id="loading">กำลังโหลดข้อมูล...</div>
+  <br>ข้อมูลจากผู้ใช้งาน ควรตรวจสอบก่อนเดินทาง
 
-<div class="table-wrapper">
-<table>
-  <thead>
-    <tr>
-      <th>ID</th>
-      <th>อุปกรณ์กีฬา</th>
-      <th>ผู้ยืม</th>
-      <th>สถานะ</th>
-      <th>วันที่ยืม</th>
-    </tr>
-  </thead>
-  <tbody id="borrowList"></tbody>
-</table>
-</div>
+</footer>
 
-</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-<script>
+<script type="module">
 
-// Supabase configuration
-const SUPABASE_URL =
-"https://yyjmjodqyqlypegzoynv.supabase.co";
+import { createClient }
 
-const SUPABASE_KEY =
-"sb_publishable_whYKH97d5ZemfQAQ-cZuIg_YjLAaJ34";
+from 'https://esm.sh/@supabase/supabase-js@2';
 
+// ==================================
 
-// เพิ่มรายการยืม
-document.getElementById("borrowForm")
-.addEventListener("submit", saveBorrow);
+// ใส่ข้อมูล Supabase ของคุณตรงนี้
 
+// ==================================
 
-async function saveBorrow(event) {
+const SUPABASE_URL = 'ใส่_PROJECT_URL';
 
-  event.preventDefault();
+const SUPABASE_KEY = 'ใส่_ANON_KEY';
 
-  const item = document.getElementById("item").value.trim();
-  const borrower = document.getElementById("borrower").value.trim();
+const supabase = createClient(
 
-  const itemError = document.getElementById("itemError");
-  const borrowerError = document.getElementById("borrowerError");
+  SUPABASE_URL,
 
-  const saveButton = document.getElementById("saveButton");
-  const errorBox = document.getElementById("error");
+  SUPABASE_KEY
 
-  itemError.textContent = "";
-  borrowerError.textContent = "";
-  errorBox.style.display = "none";
+);
 
-  let valid = true;
+// ==================================
 
-  if (!item) {
-    itemError.textContent = "กรุณากรอกของที่ยืม";
-    valid = false;
+// สร้างแผนที่
+
+// ==================================
+
+const map = L.map('map').setView(
+
+  [15.8700, 100.9925], 6
+
+);
+
+L.tileLayer(
+
+  'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+
+  {
+
+    attribution: '&copy; OpenStreetMap contributors',
+
+    maxZoom: 19
+
   }
 
-  if (!borrower) {
-    borrowerError.textContent = "กรุณากรอกชื่อผู้ยืม";
-    valid = false;
-  }
+).addTo(map);
 
-  if (!valid) return;
+const markerLayer = L.layerGroup().addTo(map);
 
-  saveButton.disabled = true;
-  saveButton.textContent = "กำลังบันทึก...";
+let selectedMarker = null;
 
-  try {
+// ==================================
 
-    const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/borrow`,
-      {
-        method: "POST",
-        headers: {
-          "apikey": SUPABASE_KEY,
-          "Authorization": `Bearer ${SUPABASE_KEY}`,
-          "Content-Type": "application/json",
-          "Prefer": "return=minimal"
-        },
-        body: JSON.stringify({
-          item: item,
-          borrower: borrower,
-          status: "ยืมอยู่"
-        })
-      }
-    );
+// เลือกตำแหน่งบนแผนที่
 
-    if (!response.ok) {
-      const data = await response.json();
-      throw new Error(data.message || data.details || "บันทึกข้อมูลไม่สำเร็จ");
-    }
+// ==================================
 
-    document.getElementById("borrowForm").reset();
+map.on('click', function(e) {
 
-    await loadData();
+  const lat = e.latlng.lat;
 
-    alert("บันทึกข้อมูลเรียบร้อยแล้ว");
+  const lng = e.latlng.lng;
 
-  } catch (error) {
+  document.getElementById('latitude').value =
 
-    errorBox.style.display = "block";
-    errorBox.textContent = "เกิดข้อผิดพลาด: " + error.message;
+    lat.toFixed(7);
 
-  } finally {
+  document.getElementById('longitude').value =
 
-    saveButton.disabled = false;
-    saveButton.textContent = "💾 บันทึกข้อมูล";
+    lng.toFixed(7);
+
+  if (selectedMarker) {
+
+    map.removeLayer(selectedMarker);
 
   }
+
+  selectedMarker = L.marker([lat, lng])
+
+    .addTo(map)
+
+    .bindPopup('ตำแหน่งที่เลือก')
+
+    .openPopup();
+
+});
+
+// ==================================
+
+// สีของหมุดตามประเภทเหตุการณ์
+
+// ==================================
+
+function getColor(type) {
+
+  if (['น้ำท่วม', 'ไฟไหม้', 'อุบัติเหตุ'].includes(type)) {
+
+    return 'red';
+
+  }
+
+  if (['ถนนชำรุด', 'สิ่งกีดขวาง'].includes(type)) {
+
+    return 'orange';
+
+  }
+
+  return '#2563eb';
+
 }
 
+// ==================================
 
-// โหลดข้อมูลจาก Supabase
-async function loadData() {
+// โหลดข้อมูลจุดเสี่ยงจาก Supabase
 
-  const loading = document.getElementById("loading");
-  const errorBox = document.getElementById("error");
-  const tableBody = document.getElementById("borrowList");
-  const count = document.getElementById("count");
+// ==================================
 
-  loading.style.display = "block";
-  errorBox.style.display = "none";
-  tableBody.innerHTML = "";
+async function loadRisks() {
 
-  try {
+  const message = document.getElementById('message');
 
-    const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/borrow?select=id,item,borrower,status,created_at&order=id.desc`,
-      {
-        headers: {
-          "apikey": SUPABASE_KEY
-        }
-      }
-    );
+  message.textContent = 'กำลังโหลดข้อมูล...';
 
-    const data = await response.json();
+  markerLayer.clearLayers();
 
-    if (!response.ok) {
-      throw new Error(data.message || "โหลดข้อมูลไม่สำเร็จ");
-    }
+  const { data, error } = await supabase
 
-    count.textContent = `รายการทั้งหมด: ${data.length} รายการ`;
+    .from('risk')
 
-    if (data.length === 0) {
-      tableBody.innerHTML = `
-        <tr>
-          <td colspan="5">ยังไม่มีข้อมูลการยืมอุปกรณ์</td>
-        </tr>
-      `;
-      return;
-    }
+    .select('*')
 
-    data.forEach(row => {
+    .order('created_at', { ascending: false });
 
-      const tr = document.createElement("tr");
+  if (error) {
 
-      [row.id, row.item, row.borrower].forEach(value => {
-        const td = document.createElement("td");
-        td.textContent = value ?? "-";
-        tr.appendChild(td);
-      });
+    message.textContent = 'โหลดข้อมูลไม่สำเร็จ: ' + error.message;
 
-      const statusTd = document.createElement("td");
-      const statusSpan = document.createElement("span");
+    document.getElementById('total').textContent = '0';
 
-      statusSpan.textContent = row.status ?? "-";
-      statusSpan.className = "status";
-
-      if (row.status === "คืนแล้ว") {
-        statusSpan.classList.add("returned");
-      } else {
-        statusSpan.classList.add("borrowed");
-      }
-
-      statusTd.appendChild(statusSpan);
-      tr.appendChild(statusTd);
-
-      const dateTd = document.createElement("td");
-
-      dateTd.textContent = row.created_at
-        ? new Date(row.created_at).toLocaleString("th-TH")
-        : "-";
-
-      tr.appendChild(dateTd);
-      tableBody.appendChild(tr);
-
-    });
-
-  } catch (error) {
-
-    errorBox.style.display = "block";
-    errorBox.textContent = "เกิดข้อผิดพลาด: " + error.message;
-
-  } finally {
-
-    loading.style.display = "none";
+    return;
 
   }
+
+  let validCount = 0;
+
+  data.forEach(risk => {
+
+    const lat = Number(risk.latitude);
+
+    const lng = Number(risk.longitude);
+
+    if (
+
+      !Number.isFinite(lat) ||
+
+      !Number.isFinite(lng) ||
+
+      lat < -90 || lat > 90 ||
+
+      lng < -180 || lng > 180
+
+    ) return;
+
+    validCount++;
+
+    const marker = L.circleMarker(
+
+      [lat, lng],
+
+      {
+
+        radius: 9,
+
+        color: getColor(risk.risk_type),
+
+        fillColor: getColor(risk.risk_type),
+
+        fillOpacity: 0.8
+
+      }
+
+    );
+
+    // สร้าง popup โดยไม่แทรก HTML จากผู้ใช้โดยตรง
+
+    const popup = document.createElement('div');
+
+    const title = document.createElement('b');
+
+    title.textContent = risk.title || 'ไม่ระบุชื่อ';
+
+    const type = document.createElement('p');
+
+    type.textContent = 'ประเภท: ' + (risk.risk_type || '-');
+
+    const description = document.createElement('p');
+
+    description.textContent = risk.description || '-';
+
+    const date = document.createElement('small');
+
+    date.textContent = risk.created_at
+
+      ? new Date(risk.created_at).toLocaleString('th-TH')
+
+      : '';
+
+    popup.append(title, type, description, date);
+
+    marker.bindPopup(popup);
+
+    marker.addTo(markerLayer);
+
+  });
+
+  document.getElementById('total').textContent =
+
+    validCount;
+
+  message.textContent = 'โหลดข้อมูลสำเร็จ';
+
 }
 
+// ==================================
 
-// โหลดข้อมูลเมื่อเปิดเว็บไซต์
-loadData();
+// บันทึกข้อมูลแจ้งเหตุ
+
+// ==================================
+
+document.getElementById('riskForm')
+
+.addEventListener('submit', async function(e) {
+
+  e.preventDefault();
+
+  const btn = document.getElementById('submitBtn');
+
+  const message = document.getElementById('message');
+
+  const lat = document.getElementById('latitude').value;
+
+  const lng = document.getElementById('longitude').value;
+
+  if (lat === '' || lng === '') {
+
+    message.textContent = 'กรุณาเลือกตำแหน่งบนแผนที่';
+
+    return;
+
+  }
+
+  const title = document.getElementById('title').value.trim();
+
+  const description = document.getElementById('description').value.trim();
+
+  const risk_type = document.getElementById('risk_type').value;
+
+  if (!title || !description || !risk_type) {
+
+    message.textContent = 'กรุณากรอกข้อมูลให้ครบ';
+
+    return;
+
+  }
+
+  btn.disabled = true;
+
+  btn.textContent = 'กำลังบันทึก...';
+
+  const { error } = await supabase
+
+    .from('risk')
+
+    .insert([{
+
+      title,
+
+      description,
+
+      risk_type,
+
+      latitude: Number(lat),
+
+      longitude: Number(lng)
+
+    }]);
+
+  if (error) {
+
+    message.textContent =
+
+      'บันทึกไม่สำเร็จ: ' + error.message;
+
+  } else {
+
+    message.textContent = 'บันทึกข้อมูลสำเร็จ!';
+
+    document.getElementById('riskForm').reset();
+
+    if (selectedMarker) {
+
+      map.removeLayer(selectedMarker);
+
+      selectedMarker = null;
+
+    }
+
+    await loadRisks();
+
+  }
+
+  btn.disabled = false;
+
+  btn.textContent = '+ บันทึกจุดเสี่ยง';
+
+});
+
+// ==================================
+
+// เริ่มต้นเว็บไซต์
+
+// ==================================
+
+loadRisks();
 
 </script>
 
 </body>
+
 </html>
